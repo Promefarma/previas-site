@@ -1,9 +1,9 @@
 // Selos 3D em tempo real (three.js), modelados no Blender no formato original de cada arte (img/selos3d/<id>.glb).
-// Parados por padrão, na mesma pose da imagem do Blender. Ao passar o mouse, a medalha inclina
+// Parados por padrão, na mesma pose da imagem do Blender. Ao passar o mouse, o selo inclina
 // acompanhando o cursor e volta devagar quando o mouse sai. Nada se mexe sozinho.
 //
-// Desempenho: um único WebGLRenderer desenha cada medalha e copia o resultado para o canvas 2D do
-// selo; só redesenha a medalha que está mexendo; só carrega com mouse de verdade, WebGL e sem
+// Desempenho: um único WebGLRenderer desenha cada selo e copia o resultado para o canvas 2D do
+// selo; só redesenha o selo que está mexendo; só carrega com mouse de verdade, WebGL e sem
 // "reduzir movimento". Fora disso (celular, por exemplo) fica a imagem parada do Blender.
 const imgs = [...document.querySelectorAll('img[data-selo3d]')];
 const mouseFino = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -22,7 +22,7 @@ if (imgs.length && mouseFino && !reduzMov && temGL) {
 const GRAU = Math.PI / 180;
 // pose de repouso: a mesma do quadro 1 do Blender (gerar.py, função pose)
 const REPOUSO = { x: 6 * GRAU, y: -24 * GRAU, z: -8 * GRAU };
-// quanto a medalha inclina seguindo o mouse, da borda ao centro do selo
+// quanto o selo inclina seguindo o mouse, da borda ao centro do selo
 const INCLINA = { x: 22 * GRAU, y: 34 * GRAU };
 
 async function iniciar() {
@@ -48,6 +48,8 @@ async function iniciar() {
     const luzes = [[[-3.5, 4.5, 5], 0.42, 9, [1, 0.96, 0.9]], [[3, 1.8, 4.2], 0.13, 14, [1, 1, 1]], [[-3, 0.8, 5.5], 0.06, 22, [1, 1, 1]],
       [[2.5, 3, -4], 0.34, 12, [0.86, 0.94, 1]], [[-1, -3, 4], 0.4, 2.5, [1, 1, 1]]]
       .map(([v, a, e, c]) => { const n = Math.hypot(...v); return [v.map((x) => x / n), a, e, c]; });
+    // manchas das luzes fracas e panorama mais escuro: nas superfícies lisas dos selos, reflexo forte deixava o metal branco
+    const _sp = 0.12, _ev = 0.45;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const uvy = (h - 1 - y) / h, u = x / w, v = 1 - uvy;
       const fi = (u - 0.5) * 2 * Math.PI, te = (uvy - 0.5) * Math.PI;
@@ -62,7 +64,7 @@ async function iniciar() {
       for (const [ld, ab, en, tom] of luzes) {
         const cos = dir[0] * ld[0] + dir[1] * ld[1] + dir[2] * ld[2];
         const ang = Math.acos(Math.max(-1, Math.min(1, cos)));
-        const f = Math.exp(-((ang / ab) ** 4)) * en; // borda macia, miolo cheio, como um softbox
+        const f = Math.exp(-((ang / ab) ** 4)) * en * _sp; // borda macia, miolo cheio, como um softbox
         r += f * tom[0]; g += f * tom[1]; b += f * tom[2];
       }
       const q = ((h - 1 - y) * w + x) * 4; d[q] = r; d[q + 1] = g; d[q + 2] = b; d[q + 3] = 1;
@@ -71,7 +73,7 @@ async function iniciar() {
     t.mapping = THREE.EquirectangularReflectionMapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
     const pm = new THREE.PMREMGenerator(renderer);
     cena.environment = pm.fromEquirectangular(t).texture;
-    cena.environmentIntensity = 0.9;
+    cena.environmentIntensity = _ev;
     t.dispose(); pm.dispose();
   }
   // luz direta só para a face de esmalte e a arte (o metal brilha pelo panorama)
@@ -86,13 +88,25 @@ async function iniciar() {
 
   const loader = new THREE.GLTFLoader();
   loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+  const verniz = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.8, depthWrite: false });
   // cada selo tem o próprio modelo, recortado no formato da arte (3d/selos/formas.py); baixa os 8 em paralelo
   const modelos = await Promise.all(imgs.map((img) => loader.loadAsync(img.dataset.glb).then((g) => g.scene).catch(() => null)));
 
   const selos = [];
   for (const [k, img] of imgs.entries()) {
     if (!modelos[k]) continue; // sem o modelo, fica a imagem parada
-    modelos[k].traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map) m.map.anisotropy = 4; }); });
+    // materiais para o tempo real: a resina do Blender (Fresnel sobre transparência) vira um verniz transparente;
+    // o metal ganha um pouco mais de reflexo, como no render
+    modelos[k].traverse((o) => {
+      if (!o.isMesh) return;
+      const troca = (m) => {
+        if (/resina|epoxi/i.test(m.name)) { o.renderOrder = 2; return verniz; }
+        if (/platina/i.test(m.name)) m.envMapIntensity = 1.35;
+        if (m.map) m.map.anisotropy = 4;
+        return m;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(troca) : troca(o.material);
+    });
     const pivo = new THREE.Group();
     pivo.add(modelos[k]);
     pivo.rotation.set(REPOUSO.x, REPOUSO.y, REPOUSO.z);
