@@ -1,4 +1,4 @@
-// Selos 3D em tempo real (three.js), a partir da medalha modelada no Blender (img/selos3d/medalha.glb).
+// Selos 3D em tempo real (three.js), modelados no Blender no formato original de cada arte (img/selos3d/<id>.glb).
 // Parados por padrão, na mesma pose da imagem do Blender. Ao passar o mouse, a medalha inclina
 // acompanhando o cursor e volta devagar quando o mouse sai. Nada se mexe sozinho.
 //
@@ -27,7 +27,6 @@ const INCLINA = { x: 22 * GRAU, y: 34 * GRAU };
 
 async function iniciar() {
   const THREE = await import('./vendor/three-site.min.js');
-  const glb = imgs[0].dataset.glb;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -87,60 +86,15 @@ async function iniciar() {
 
   const loader = new THREE.GLTFLoader();
   loader.setMeshoptDecoder(THREE.MeshoptDecoder);
-  const gltf = await loader.loadAsync(glb);
-  const modelo = gltf.scene;
-  modelo.updateMatrixWorld(true);
-
-  // a arte de cada selo entra num plano próprio, no lugar do plano exportado
-  let arteOrig = null;
-  modelo.traverse((o) => { if (o.isMesh && /arte/i.test(o.name + (o.parent ? o.parent.name : ''))) arteOrig = o; });
-  const zArte = arteOrig ? new THREE.Box3().setFromObject(arteOrig).getCenter(new THREE.Vector3()).z : 0.1552;
-  const matArte = arteOrig ? arteOrig.material.clone() : new THREE.MeshPhysicalMaterial({ transparent: true });
-  if (arteOrig) arteOrig.visible = false;
-  // ajustes de material para o tempo real (o EEVEE faz refração; aqui seria caro e esconderia a arte):
-  // - cúpula de epóxi: verniz transparente com reflexo forte, sem transmissão;
-  // - "interface inferior da resina": só transparência no Blender, aqui não aparece;
-  // - metais: um pouco mais de contraste no reflexo, como no render.
-  const verniz = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6, depthWrite: false });
-  modelo.traverse((o) => {
-    if (!o.isMesh) return;
-    const ms = Array.isArray(o.material) ? o.material : [o.material];
-    const novos = ms.map((m) => {
-      if (/interface inferior/i.test(m.name)) { const v = m.clone(); v.visible = false; return v; }
-      if (/epoxi/i.test(m.name)) return verniz;
-      if (/platina/i.test(m.name)) { m.envMapIntensity = 1.35; }
-      return m;
-    });
-    o.material = Array.isArray(o.material) ? novos : novos[0];
-    if (/epoxi/i.test(ms.map((m) => m.name).join())) o.renderOrder = 2;
-  });
-
-  // tamanho da arte igual ao do Blender: o ponto opaco mais distante do centro encosta no raio 0,755
-  const tamanhoArte = (img) => {
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-    const { data, width: w, height: h } = g.getImageData(0, 0, c.width, c.height);
-    let rmax = 0;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (data[(y * w + x) * 4 + 3] / 255 <= 0.1) continue;
-      const r = Math.hypot((x + 0.5 - w / 2) / h, (y + 0.5 - h / 2) / h);
-      if (r > rmax) rmax = r;
-    }
-    const altura = Math.min(1.51, 0.755 / (rmax || 0.5));
-    return [altura * w / h, altura];
-  };
-  const carregaImg = (src) => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+  // cada selo tem o próprio modelo, recortado no formato da arte (3d/selos/formas.py); baixa os 8 em paralelo
+  const modelos = await Promise.all(imgs.map((img) => loader.loadAsync(img.dataset.glb).then((g) => g.scene).catch(() => null)));
 
   const selos = [];
-  for (const img of imgs) {
-    const arte = await carregaImg(img.dataset.arte);
-    const [lw, lh] = tamanhoArte(arte);
-    const tex = new THREE.Texture(arte); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.needsUpdate = true;
-    const m = matArte.clone(); m.map = tex; m.transparent = false; m.alphaTest = 0.4; m.depthWrite = true;
-    const plano = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), m);
-    plano.position.z = zArte;
+  for (const [k, img] of imgs.entries()) {
+    if (!modelos[k]) continue; // sem o modelo, fica a imagem parada
+    modelos[k].traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map) m.map.anisotropy = 4; }); });
     const pivo = new THREE.Group();
-    pivo.add(modelo.clone(true)); pivo.add(plano);
+    pivo.add(modelos[k]);
     pivo.rotation.set(REPOUSO.x, REPOUSO.y, REPOUSO.z);
 
     const tela = document.createElement('canvas');
