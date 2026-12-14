@@ -2,11 +2,12 @@
 // Se o WebGL não existir, fica o celular de CSS que já está na página.
 const zap = document.querySelector('.zap');
 if (zap) {
-  const io = new IntersectionObserver((es) => {
-    if (!es.some((e) => e.isIntersecting)) return;
-    io.disconnect();
-    iniciar().catch((e) => console.warn('[fone3d]', e));
-  }, { rootMargin: '1500px 0px' });
+  let foi = false;
+  const vai = () => { if (foi) return; foi = true; io.disconnect(); iniciar().catch((e) => console.warn('[fone3d]', e)); };
+  // monta a cena com o navegador ocioso logo após o carregamento, antes de a pessoa chegar na seção (montar no meio da rolagem engasga)
+  const ocioso = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 600));
+  if (document.readyState === 'complete') setTimeout(() => ocioso(vai), 1500); else addEventListener('load', () => setTimeout(() => ocioso(vai), 1500), { once: true });
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) vai(); }, { rootMargin: '1500px 0px' });
   io.observe(zap);
 }
 
@@ -411,7 +412,12 @@ async function iniciar() {
   /* tamanho */
   const ajusta = () => {
     const w = caixa.clientWidth, h = caixa.clientHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); poseAnt = '';
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    // no celular o aparelho encolhe com a largura da tela (senão fica do tamanho do desktop) e a câmera centraliza nele
+    const cel = w < 900;
+    camera.zoom = cel ? Math.max(0.42, w / 930) : 1;
+    camera.position.x = cel ? 0.29 : 0;
+    camera.updateProjectionMatrix(); poseAnt = '';
   };
 
   /* mouse */

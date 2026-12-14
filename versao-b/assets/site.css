@@ -650,7 +650,7 @@ details.inic[open] summary svg{transform:rotate(45deg)}
 .t3:not(.vidro) .t3-nav a:not(.t3-cta):hover{color:#fff;background:rgba(255,255,255,.18)}
 .t3:not(.vidro) .t3-marca img{filter:brightness(0) invert(1)}
 .t3.on{transform:translateY(-100%);opacity:0;pointer-events:none}
-.t3.vidro{transform:none;opacity:1;pointer-events:auto;background:rgba(255,255,255,.7)!important;backdrop-filter:blur(110px);-webkit-backdrop-filter:blur(110px);color:#1f1f1f;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s ease,background-color .3s}
+.t3.vidro{transform:none;opacity:1;pointer-events:auto;background:rgba(255,255,255,.7)!important;backdrop-filter:blur(36px) saturate(1.4);-webkit-backdrop-filter:blur(36px) saturate(1.4);color:#1f1f1f;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s ease,background-color .3s}
 .t3.vidro .t3-in{min-height:88px}
 .t3 .menu-btn{display:none}
 @media (max-width:1280px){.t3 .t3-nav a{font-size:17px;padding:10px 13px}.t3-esq{gap:20px}}
@@ -899,7 +899,7 @@ a.selo-it:hover::before{border-color:#fff}
 /* Nosso maior patrimônio: título no meio e pílulas 3D no fundo (assets/pilulas3d.js) */
 .patri{position:relative;overflow:hidden;background:#fff;height:clamp(640px,92vh,860px);display:grid;place-items:center;text-align:center}
 .patri .p3d{position:absolute;inset:0}
-.patri .p3d canvas{width:100%!important;height:100%!important;display:block}
+.patri .p3d canvas{width:100%!important;display:block;will-change:transform}
 .patri-in{position:relative;z-index:1;max-width:860px;padding:0 24px}
 .patri h2{font-family:var(--display);font-size:clamp(44px,6vw,84px);font-weight:500;letter-spacing:-.02em;line-height:1.02;color:#191c1f;margin:0 0 24px}
 .patri p{font-size:20px;line-height:1.5;color:#5f6b73;max-width:620px;margin:0 auto}
@@ -939,7 +939,7 @@ html.ver-a .final-b{display:none}
 .fb-botoes .ic{width:18px;height:18px}
 .fb-botoes .btn:hover .ic{transform:none}
 .fb-botoes .btn-fone{background:#fff;color:#000}
-.fb-botoes .btn-fone:hover{background:var(--ceu)}
+.fb-botoes .btn-fone:hover{background:#d9d9d9;color:#000}
 .fb-portas{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:clamp(40px,5vw,56px)}
 .fb-portas a{position:relative;display:flex;flex-direction:column;gap:6px;height:100%;padding:22px 22px 24px;border-radius:20px;text-decoration:none;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .3s,border-color .3s,transform .35s var(--suave)}
 .fb-portas .ic{width:26px;height:26px;color:var(--agua);margin-bottom:14px}
@@ -1121,3 +1121,30 @@ html.ver-a .final-b{display:none}
 .val-it:hover{border-color:#191c1f}
 @media (max-width:1000px){.val-grade{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.val-grade{grid-template-columns:1fr;gap:40px}}
+
+/* preto com luz azul-água do painel do menu, nas laterais (alternando o lado).
+   A luz fica no meio da altura e some antes das bordas de cima e de baixo: nenhuma emenda aparece entre as seções */
+.atende,.logistica,.sustent,.noticias,.final-b,.rodape.rod3{background-repeat:no-repeat}
+.atende{background-image:radial-gradient(38% 34% at 100% 62%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
+.logistica{background-image:radial-gradient(36% 22% at 0% 74%,rgba(10,161,208,.20),rgba(10,161,208,.07) 45%,transparent 100%)}
+.sustent{background-image:radial-gradient(38% 34% at 100% 48%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
+.noticias{background-image:radial-gradient(38% 34% at 0% 55%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
+.final-b{background-image:radial-gradient(38% 34% at 0% 55%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
+
+/* desempenho: animações infinitas param quando a seção está fora da tela (site.js põe .fora) */
+.fora,.fora *,.fora *::before,.fora *::after{animation-play-state:paused!important}
+
+/* as mesmas linhas de fundo da pílula principal, atrás do frasco (o frasco é desenhado por cima, no canvas da seção seguinte) */
+.sc-3d .sc-ondas{left:78%;top:45%;width:min(980px,70vw);height:min(720px,120%)}
+
+/* celular: todos os botões do conteúdo com a largura toda e a mesma altura */
+@media (max-width:640px){
+  main .btn,main .zap .p1{display:flex;width:100%;box-sizing:border-box;justify-content:center;height:52px;padding:0 24px;font-size:16px}
+  main .btn+.btn{margin-left:0}
+  /* WhatsApp: seção mais baixa e o celular 3D logo abaixo do texto */
+  .zap{height:1120px!important}
+  .zap .fone3d{top:330px;height:790px}
+}
+
+/* celular: o botão do topo numa linha só */
+@media (max-width:640px){.t3 .t3-cta{white-space:nowrap}}

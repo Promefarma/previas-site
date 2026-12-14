@@ -201,16 +201,16 @@
         }), { rootMargin: '80px 0px' });
         ondas.forEach((o) => io2.observe(o.el));
         // anda devagar sozinha e acompanha a rolagem; cresce um pouco quando se rola rápido. Só desenha as que estão na tela
-        let yAnt = scrollY, t = 0, ant = performance.now(), agito = 0, meio = false;
+        let yAnt = scrollY, t = 0, ant = performance.now(), agito = 0, meio = 0;
         const loop = (agora) => {
           const dt = Math.min(64, agora - ant); ant = agora;
           const dy = scrollY - yAnt; yAnt = scrollY;
           agito += (Math.min(1, Math.abs(dy) / 30) - agito) * 0.08;
           t += dt * 0.00035 + dy * 0.0035;
           const f = 0.85 + agito * 0.6;
-          // parada, a onda anda tão devagar que 30 quadros por segundo bastam
-          meio = !meio;
-          if (dy !== 0 || meio) for (const o of ondas) if (o.visivel) desenha(o, t, f);
+          // parada, a onda anda tão devagar que 20 quadros por segundo bastam
+          meio = (meio + 1) % 3;
+          if (dy !== 0 || meio === 0) for (const o of ondas) if (o.visivel) desenha(o, t, f);
           requestAnimationFrame(loop);
         };
         requestAnimationFrame(loop);
@@ -365,4 +365,7 @@
     const img = it.querySelector('.selo-img img'), box = it.querySelector('.selo-img');
     if (img && box) box.style.setProperty("--m", `url("${img.src}")`); // endereço completo: url() em variável CSS resolve a partir do .css
   });
+  /* desempenho: pausa as animações CSS infinitas das seções que saíram da tela */
+  const ioFora = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('fora', !e.isIntersecting)), { rootMargin: '100px 0px' });
+  document.querySelectorAll('main > section, footer').forEach((el) => ioFora.observe(el));
 })();

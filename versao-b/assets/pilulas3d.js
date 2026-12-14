@@ -2,11 +2,12 @@
 // Versão sóbria: branca e marinho, acetinada, gira devagar com a rolagem e segue o mouse de leve.
 const sec = document.querySelector('.patri');
 if (sec) {
-  const io = new IntersectionObserver((es) => {
-    if (!es.some((e) => e.isIntersecting)) return;
-    io.disconnect();
-    iniciar().catch((e) => console.warn('[pilulas3d]', e));
-  }, { rootMargin: '1200px 0px' });
+  let foi = false;
+  const vai = () => { if (foi) return; foi = true; io.disconnect(); iniciar().catch((e) => console.warn('[pilulas3d]', e)); };
+  // monta a cena com o navegador ocioso logo após o carregamento, antes de a pessoa chegar na seção (montar no meio da rolagem engasga)
+  const ocioso = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 600));
+  if (document.readyState === 'complete') ocioso(vai); else addEventListener('load', () => ocioso(vai), { once: true });
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) vai(); }, { rootMargin: '1200px 0px' });
   io.observe(sec);
 }
 
@@ -560,7 +561,24 @@ async function iniciar() {
         if (!dirP && Math.abs(alvoRol - sx) < 1 && Math.abs(sv) < 8) { rolando = false; window.__lenis?.scrollTo(alvoRol, { immediate: true, force: true }); setTimeout(() => { travado = false; }, 250); }
       }
     }
-    renderer.render(cena, camera);
+    renderJanela();
+  };
+
+  /* desenha só a faixa visível: o canvas tem a altura da tela e desliza dentro da caixa.
+     'camera' continua sendo a câmera da caixa inteira (todas as contas de posição usam ela); 'camR' recorta a janela */
+  const camR = camera.clone(), tela = renderer.domElement;
+  let chAnt = -1, wAnt = -1;
+  const renderJanela = () => {
+    const W = caixa.clientWidth, Ht = comFrasco ? Hp + T : caixa.clientHeight;
+    const ch = Math.max(1, Math.min(Ht, Math.ceil(innerHeight) + 2));
+    const off = Math.max(0, Math.min(Ht - ch, Math.round(-caixa.getBoundingClientRect().top)));
+    if (ch !== chAnt || W !== wAnt) { renderer.setSize(W, ch, false); tela.style.height = ch + 'px'; chAnt = ch; wAnt = W; }
+    tela.style.transform = `translate3d(0,${off}px,0)`;
+    camR.copy(camera, false);
+    const v = camera.view;
+    if (v && v.enabled) camR.setViewOffset(v.fullWidth, v.fullHeight, v.offsetX, v.offsetY + off, W, ch);
+    else camR.setViewOffset(W, Ht, 0, off, W, ch);
+    renderer.render(cena, camR);
   };
 
   const ajusta = () => {
@@ -568,7 +586,7 @@ async function iniciar() {
     T = comFrasco ? Math.max(0, Math.round(sec.getBoundingClientRect().top - chamadaSec.getBoundingClientRect().top)) : 0;
     if (comFrasco) { caixa.style.top = -T + 'px'; caixa.style.setProperty('--meio', (T + Hp / 2) + 'px'); }
     const w = caixa.clientWidth, h = comFrasco ? Hp + T : caixa.clientHeight;
-    renderer.setSize(w, h, false);
+    chAnt = -1; // o canvas é redimensionado em renderJanela (só a altura da tela)
     if (comFrasco) { camera.aspect = w / Hp; camera.setViewOffset(w, Hp, 0, -T, w, h); } // mantém o enquadramento antigo da pílula embaixo
     else camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -597,7 +615,7 @@ async function iniciar() {
     }, { capture: true, passive: false });
   }
   new ResizeObserver(ajusta).observe(sec); if (chamadaSec) new ResizeObserver(ajusta).observe(chamadaSec); ajusta();
-  renderer.compile(cena, camera);
+  renderer.compile(cena, camR);
   desenha(0, 1);
   if (reduz) { addEventListener('scroll', () => desenha(0, 1), { passive: true }); return; }
 
