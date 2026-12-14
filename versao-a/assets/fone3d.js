@@ -3,7 +3,8 @@
 // só baixa quando a seção chega perto da tela e o navegador está ocioso;
 // só desenha enquanto a seção está visível e a aba está aberta;
 // a tela do celular só é redesenhada quando muda alguma coisa;
-// pausa enquanto a página rola (ver PAUSA) e usa menos pixels em telas 4K.
+// pausa enquanto a página rola (só com mouse) e usa menos pixels em telas 4K;
+// a montagem começa cedo e é feita em pedaços (respira), com os shaders compilados em paralelo.
 // Sem WebGL fica o celular de CSS que já está na página.
 const zap = document.querySelector('.zap');
 const temGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
@@ -14,13 +15,18 @@ if (zap && temGL && !reduzMov) {
     io.disconnect();
     const vai = () => iniciar().catch((e) => console.warn('[fone3d]', e));
     if ('requestIdleCallback' in window) requestIdleCallback(vai, { timeout: 1200 }); else setTimeout(vai, 200);
-  }, { rootMargin: '700px 0px' });
+  }, { rootMargin: '1600px 0px' }); // começa cedo: a montagem fica pronta antes de a seção chegar
   io.observe(zap);
 }
+
+// Devolve a vez ao navegador entre as etapas da montagem: no celular ela custava uns 0,6 s seguidos (com a CPU 4x mais
+// lenta) e a página travava bem quando o aparelho aparecia. Em pedaços, a rolagem continua no meio.
+const respira = () => new Promise((ok) => ('requestIdleCallback' in window ? requestIdleCallback(ok, { timeout: 150 }) : setTimeout(ok, 16)));
 
 async function iniciar() {
   const THREE = await import('./vendor/three-site.min.js');
   await document.fonts.ready;
+  await respira();
   const reduz = false;
 
   const caixa = document.createElement('div');
@@ -49,7 +55,8 @@ async function iniciar() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   caixa.appendChild(renderer.domElement);
-  zap.classList.add('tem3d');
+  // a classe tem3d (que esconde o celular de CSS) só entra depois do primeiro desenho, ver o loop
+  await respira();
 
   const cena = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
@@ -69,6 +76,7 @@ async function iniciar() {
     cena.environment = pm.fromEquirectangular(t).texture;
     t.dispose(); pm.dispose();
   }
+  await respira();
 
   cena.add(new THREE.HemisphereLight(0xdfefff, 0x05080b, 0.6));
   const chave = new THREE.DirectionalLight(0xffffff, 1.6); chave.position.set(-2.5, 3, 4); cena.add(chave);
@@ -102,6 +110,7 @@ async function iniciar() {
   // costas (para quando ele gira)
   const costas = new THREE.Mesh(new THREE.ShapeGeometry(forma(W - 0.03, H - 0.03, R - 0.015), 32), new THREE.MeshPhysicalMaterial({ color: 0x1b2a36, metalness: 0.3, roughness: 0.35, clearcoat: 1 }));
   costas.position.z = -frente; costas.rotation.y = Math.PI; fone.add(costas);
+  await respira();
 
   /* tela: um canvas desenhado a cada quadro com a conversa */
   const SW = 900, SH = Math.round(SW * (H - 0.07) / (W - 0.07)), K = 0.7; // desenha em coordenadas de 900px, guarda em 630px
@@ -190,6 +199,7 @@ async function iniciar() {
     g.fillStyle = '#182229'; rr(SW / 2 - 50, 300, 100, 40, 12); g.fill();
     g.fillStyle = 'rgba(233,237,239,.6)'; g.font = `500 22px ${F}`; g.textAlign = 'center'; g.fillText('Hoje', SW / 2, 321); g.textAlign = 'left';
   });
+  await respira();
   const cBloq = camada(() => {
       const b = g.createRadialGradient(SW * 0.25, 0, 0, SW * 0.25, 0, SH * 0.9);
       b.addColorStop(0, '#2a86b8'); b.addColorStop(0.5, '#0d3556'); b.addColorStop(1, '#050b14');
@@ -207,6 +217,7 @@ async function iniciar() {
       g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.7)'; g.font = `500 28px ${F}`; g.fillText('Deslize para abrir', SW / 2, SH - 110);
       g.fillStyle = 'rgba(255,255,255,.85)'; rr(SW / 2 - 140, SH - 50, 280, 10, 5); g.fill();
   });
+  await respira();
   const cTopo = camada(() => {
     g.fillStyle = '#fff'; g.font = `600 34px ${F}`; g.textBaseline = 'middle'; g.fillText('9:41', 96, 72);
     for (let i = 0; i < 4; i++) { g.fillRect(SW - 236 + i * 14, 84 - (i + 1) * 7, 9, (i + 1) * 7); }
@@ -272,6 +283,7 @@ async function iniciar() {
     camera.updateProjectionMatrix();
   };
   new ResizeObserver(ajusta).observe(caixa); ajusta();
+  await respira();
   let zapTopo = 0;
   const mede = () => { zapTopo = zap.getBoundingClientRect().top + scrollY; };
   mede(); new ResizeObserver(mede).observe(document.body); addEventListener('load', mede);
@@ -329,6 +341,11 @@ async function iniciar() {
     sombra.material.opacity = 0.45 + 0.25 * e;
     sombra.scale.setScalar(1 - flu * 0.04);
     renderer.render(cena, camera);
+    if (!pronto) { pronto = true; zap.classList.add('tem3d'); }
   };
+  // compila os shaders em paralelo (sem travar a página) antes do primeiro desenho
+  let pronto = false;
+  if (renderer.compileAsync) { try { await renderer.compileAsync(cena, camera); } catch (e) { /* segue e compila no desenho */ } }
+  await respira();
   liga();
 }
