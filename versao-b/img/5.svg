@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg  viewBox="28.5 208.5 943.0 582.5" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,0,-1050)">
+        <rect id="Prancheta4" x="0" y="1050" width="1000" height="1000" style="fill:none;"/>
+        <g id="Prancheta41" affinity:id="Prancheta4">
+            <g transform="matrix(0,11.411626,11.411626,-0,371.006207,1058.93638)">
+                <path d="M48.854,-29.828C40.026,-27.416 15.611,-16.755 17.845,15.829C19.271,36.643 34.507,53.162 48.854,52.411C56.029,52.035 65.315,46.152 68.362,37.697C26.641,42.301 30.483,-18.326 48.854,-29.828" style="fill:rgb(10,161,208);"/>
+            </g>
+        </g>
+    </g>
+</svg>
