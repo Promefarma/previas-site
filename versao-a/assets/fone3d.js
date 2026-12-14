@@ -290,8 +290,10 @@ async function iniciar() {
   // não adiantou: qualquer quadro de WebGL durante a rolagem disputa a GPU).
   // Motivo: no Chrome a mesma thread da GPU desenha o WebGL e os pedaços novos da página; em telas grandes
   // (4K com GPU integrada) os dois juntos derrubavam a rolagem para uns 30 fps. Medido: sem desenhar o 3D, 57 fps.
+  // Só no computador com mouse: no celular a rolagem por toque tem inércia e dispara 'scroll' sem parar, então a pausa
+  // deixava o aparelho congelado inclinado e ele só se endireitava quando a rolagem acabava.
   let rolouEm = -1e9, desenhouEm = 0;
-  addEventListener('scroll', () => { rolouEm = performance.now(); }, { passive: true });
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('scroll', () => { rolouEm = performance.now(); }, { passive: true });
 
   let ant = performance.now(), ultimaChave = '', ultimoDesenho = 0, pS = 0;
   const loop = (agora) => {
