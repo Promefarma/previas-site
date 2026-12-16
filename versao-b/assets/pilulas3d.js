@@ -414,9 +414,10 @@ async function iniciar() {
     rx += ((reduz ? 0 : my * 0.35) - rx) * Math.min(1, dt * 4);
     ry += ((reduz ? 0 : mx * 0.5) - ry) * Math.min(1, dt * 4);
     const fl = reduz ? 0 : Math.sin(t * 0.6);
+    const fl2 = reduz ? 0 : Math.sin(t * 0.47 + 1.3), bal = reduz ? 0 : Math.sin(t * 0.33); // frasco num ritmo próprio; balanço lento
     capsula.rotation.y = 2.5 + abre * 2.212 + (reduz ? 0 : Math.sin(t * 0.4) * 0.08); // gira devagar com a rolagem; no meio dela a gravação fica de frente
-    pivo.rotation.set(0.12 + rx * 0.6, ry * 0.6, -1.5 + abre * 0.3 + fl * 0.02); // termina mais deitada, com a gravação de frente e fácil de ler
-    pivo.position.y = 0.05 + fl * 0.05;
+    pivo.rotation.set(0.12 + rx * 0.6 + bal * 0.03, ry * 0.6 + bal * 0.07, -1.5 + abre * 0.3 + fl * 0.05); // termina mais deitada, com a gravação de frente e fácil de ler
+    pivo.position.y = 0.05 + fl * 0.11;
     sombra.scale.setScalar((comFrasco ? 0.8 : 1) * (1 - fl * 0.05));
     sombra.material.opacity = 0.9 - fl * 0.08;
     // iluminação viva: a luz principal e o ponto de brilho seguem o mouse; os reflexos do estúdio deslizam com a rolagem
@@ -440,8 +441,8 @@ async function iniciar() {
       const inc = xt < 0.18 ? 0 : voltaComSobra(suave((xt - 0.18) / 0.82) * 0.5 + ((xt - 0.18) / 0.82) * 0.5);
       const gC = giros(fx(p, K_CAP)), torce = -0.035 * gC.mov;           // a outra mão segura o frasco e ele cede um pouco a cada giro
       const xs = (p - K_SAI[1]) / 0.06, recuo = xs > 0 && xs < 1 ? 0.05 * Math.sin(Math.PI * xs) * (1 - xs) : 0;
-      frasco.position.set(B.x, B.y + fl * 0.06 + Math.sin(Math.PI * Math.min(1, xt)) * 0.22 * FS + recuo * FS, -ZF);
-      frasco.rotation.set(rx * 0.5, -0.5 + ry * 0.5, 2.55 + fl * 0.015); // espelhado e inclinado: boca para baixo, à esquerda
+      frasco.position.set(B.x, B.y + fl2 * 0.14 + Math.sin(Math.PI * Math.min(1, xt)) * 0.22 * FS + recuo * FS, -ZF);
+      frasco.rotation.set(rx * 0.5 + bal * 0.02, -0.5 + ry * 0.5 - bal * 0.06, 2.55 + fl2 * 0.04); // espelhado e inclinado: boca para baixo, à esquerda
       { // alinha a boca do frasco com a pílula principal: o frasco anda para a direita até a boca ficar sobre ela
         pivo.updateMatrixWorld(true); pivo.getWorldPosition(tP1);
         dirF.copy(Y).applyQuaternion(frasco.quaternion);
@@ -449,7 +450,7 @@ async function iniciar() {
       }
       frasco.scale.setScalar(FS);
       sombraF.position.set(frasco.position.x - 0.2 * FS, B.y - RB * FS - 0.9, -ZF); sombraF.scale.set((HB + HN) * FS * 1.15, RB * FS * 1.6, 1);
-      sombraF.material.opacity = 1 - fl * 0.15;
+      sombraF.material.opacity = 1 - fl2 * 0.15;
       sombraFundo.position.set(frasco.position.x + 0.18 * FS, frasco.position.y - 0.22 * FS, frasco.position.z - 1.2 * FS);
       sombraFundo.rotation.set(0, 0, frasco.rotation.z + Math.PI / 2);
       sombraFundo.scale.set((HB + HN + 0.4) * FS * 1.05, RB * 2 * FS * 1.25, 1);
@@ -491,24 +492,31 @@ async function iniciar() {
         Ex.copy(B).addScaledVector(dirF, FS * (HB / 2 + HN) + 0.42 * Lp); Ex.x = frasco.position.x + dirF.x * (FS * (HB / 2 + HN) + 0.42 * Lp);
         // a tampa caindo junto, congelada no ar perto da boca, um pouco ao lado das pílulas
         if (!tampaF.solta) { tampaF.solta = tampaF.clone(); cena.add(tampaF.solta); }
+        const ciclo = (tt) => { if (reduz) return 0; const u = ((tt % 48) + 48) % 48; return u < 20 ? suave(u / 20) : u < 24 ? 1 : u < 44 ? 1 - suave((u - 24) / 20) : 0; }; // cai devagar, espera, sobe devagar, espera
         {
           const ts = tampaF.solta, w = caixa.clientWidth, H = Hp + T;
           v3.copy(Ex).project(camera); const ax = (v3.x + 1) / 2 * w, ay = (1 - v3.y) / 2 * H;
-          ts.visible = true; ts.scale.setScalar(FS * 1.2);
+          ts.visible = true;
+          const phc = ciclo(t - 1.5), kc = 0.6 + 0.22 * phc;                     // a tampa desce e sobe junto, um pouco atrasada
+          ts.scale.setScalar(FS * 1.2);
           // caiu na frente das pílulas: já está lá embaixo, perto da principal, ao fundo
           const by = (() => { v3.copy(Fp).project(camera); return (1 - v3.y) / 2 * H; })();
-          ts.position.copy(noPlano(ax + 40, ay + (by - ay) * 0.83 + Math.sin(t * 0.7 + 2.1) * 6, Ex.z - 4 * FS)); // lá embaixo, perto da principal, mas bem ao fundo (pequena) para não roubar a cena
+          ts.position.copy(noPlano(ax + 335, ay + (by - ay) * kc + Math.sin(t * 0.7 + 2.1) * 6, Ex.z - 4 * FS)); // lá embaixo, perto da principal, mas bem ao fundo (pequena) para não roubar a cena
           // mesma orientação que tinha no gargalo (topo para onde a boca aponta), tombando um pouco e girando no próprio eixo
           ts.quaternion.copy(frasco.quaternion);
           qGiro.setFromAxisAngle(X, 0.72 + Math.sin(t * 0.5) * 0.04); ts.quaternion.multiply(qGiro); qGiro.setFromAxisAngle(tV.set(0, 0, 1), 0.35); ts.quaternion.multiply(qGiro); // vista 3/4: topo e serrilhado
           qGiro.setFromAxisAngle(Y, t * 0.25); ts.quaternion.multiply(qGiro);
+          qGiro.setFromAxisAngle(X, phc * 1.1); ts.quaternion.multiply(qGiro); // tomba enquanto cai e desvira ao subir
         }
         viajante.trilha.forEach((pl, n) => {
           // posição em tela (da boca até a principal), espaçamento cresce um pouco como numa queda; profundidade vai do frasco à pílula
           // poucas pílulas soltas em lugares "aleatórios" (fixos), só perto do frasco; a principal fica sozinha lá embaixo
-          const SOLTAS = [[0.0, 0, 0.3, 0.2, 1], [0.15, -170, 1.2, 0.15, 1], [0.29, 130, -0.6, 0.35, 1], [0.43, -90, 2.1, 0.25, 1], [0.57, 190, 0.7, 0.1, 1],
-            [0.74, -230, -0.9, 0.3, 0.6], [0.86, 300, 1.6, 0.2, 0.5], [1.0, -310, 0.4, 0.4, 0.42]]; // as últimas dividem a tela com a principal, menores, para ela continuar em destaque // [altura no caminho, desvio px, giro z, giro y]
-          const [k0, dx, gz, gy, esc] = SOLTAS[n], k = k0, ky = k0;
+          const SOLTAS = [[0.0, 230, 0.3, 0.2, 1], [0.15, -170, 1.2, 0.15, 1], [0.29, 130, -0.6, 0.35, 1], [0.43, -90, 2.1, 0.25, 1], [0.57, 190, 0.7, 0.1, 1],
+            [0.74, -230, -0.9, 0.3, 0.6], [0.86, 240, 1.6, 0.2, 0.5], [1.0, -310, 0.4, 0.4, 0.42]]; // as últimas dividem a tela com a principal, menores, para ela continuar em destaque // [altura no caminho, desvio px, giro z, giro y]
+          const [k0, dx0, gz, gy] = SOLTAS[n];
+          // o grupo todo cai devagar, espera, e sobe devagar de volta (cada pílula com um leve atraso); ninguém some
+          const ph = ciclo(t - n * 0.35), k = k0 * 0.86 + 0.14 * ph, ky = k, dx = dx0;
+          const esc = SOLTAS[n][4];
           const w = caixa.clientWidth, H = Hp + T;
           v3.copy(Ex).project(camera); const ax = (v3.x + 1) / 2 * w, ay = (1 - v3.y) / 2 * H;
           v3.copy(Fp).project(camera); const bx = (v3.x + 1) / 2 * w, by = (1 - v3.y) / 2 * H;
@@ -517,7 +525,8 @@ async function iniciar() {
           pl.position.copy(noPlano(ax + (bx - ax) * k + dx, ay + (by - ay) * ky, zk));
           pl.position.y += Math.sin(t * 0.8 + n * 1.3) * 0.03 * Lp;
           pl.quaternion.copy(qExit);
-          qGiro.setFromEuler(tE.set(0.1 * n, gy, gz + Math.sin(t * 0.6 + n) * 0.04)); if (n) pl.quaternion.premultiply(qGiro);
+          const gira = ph * (0.9 + 0.3 * (n % 3)) * (n % 2 ? 1 : -1);               // tomba ao cair e desvira ao subir
+          qGiro.setFromEuler(tE.set(0.1 * n + gira * 0.5, gy + gira * 0.3, gz + gira + Math.sin(t * 0.6 + n) * 0.04)); pl.quaternion.premultiply(qGiro);
         });
       } else {
         capsula.visible = false; viajante.visible = true; viajante.scale.copy(Fs);

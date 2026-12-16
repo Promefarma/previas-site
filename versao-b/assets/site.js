@@ -29,7 +29,22 @@
     irPara(alvo);
     history.replaceState(null, '', url.hash);
   });
-  if (location.hash) addEventListener('load', () => setTimeout(() => irPara(document.querySelector(location.hash)), 150));
+  /* chegou com #âncora (ex.: selo da home → bloco na página de certificações): vai direto ao bloco e confere de novo
+     depois que as imagens carregam (o layout cresce), a menos que a pessoa já tenha começado a rolar */
+  if (location.hash) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    let mexeu = false;
+    ['wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, () => { mexeu = true; }, { once: true, passive: true }));
+    const vaiHash = () => {
+      if (mexeu) return;
+      let el = null; try { el = document.querySelector(location.hash); } catch (_) {}
+      if (!el) return;
+      const y = Math.max(0, el.getBoundingClientRect().top + scrollY - 84);
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+    };
+    requestAnimationFrame(vaiHash);
+    addEventListener('load', () => { vaiHash(); setTimeout(vaiHash, 400); setTimeout(vaiHash, 1200); });
+  }
 
   /* topo igual ao do site 3: transparente no topo, some ao descer, volta em vidro ao subir */
   let ultimo = scrollY;

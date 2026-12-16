@@ -415,8 +415,8 @@ async function iniciar() {
     renderer.setSize(w, h, false); camera.aspect = w / h;
     // no celular o aparelho encolhe com a largura da tela (senão fica do tamanho do desktop) e a câmera centraliza nele
     const cel = w < 900;
-    camera.zoom = cel ? Math.max(0.42, w / 930) : 1;
-    camera.position.x = cel ? 0.29 : 0;
+    camera.zoom = cel ? Math.max(0.56, w / 700) : 1;
+    camera.position.x = cel ? 0.02 : 0;
     camera.updateProjectionMatrix(); poseAnt = '';
   };
 

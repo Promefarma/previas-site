@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<defs>
+<path id="t" d="M40 200 A160 160 0 0 1 360 200"/>
+<path id="b" d="M18 200 A182 182 0 0 0 382 200"/>
+</defs>
+<path d="M6.0 165.8 A197 197 0 0 1 394.0 165.8 L359.8 145.0 L338.9 175.5 A141 141 0 0 0 61.1 175.5 L40.2 145.0 Z" fill="#1aa3d9"/>
+<path d="M391.1 247.7 A197 197 0 0 1 8.9 247.7 L39.8 268.0 L53.5 236.5 A151 151 0 0 0 346.5 236.5 L360.2 268.0 Z" fill="#1aa3d9"/>
+<text font-family="Arial,'Helvetica Neue',Helvetica,'Liberation Sans',sans-serif" font-weight="700" font-size="29" letter-spacing="3" fill="#fff"><textPath href="#t" startOffset="50%" text-anchor="middle">CERTIFICAÇÃO</textPath></text>
+<polygon points="119.4,101.6 123.1,111.5 133.7,111.9 125.4,118.5 128.2,128.7 119.4,122.9 110.6,128.7 113.4,118.5 105.2,111.9 115.7,111.5" fill="#fff"/><polygon points="156.5,77.4 160.2,87.3 170.8,87.8 162.5,94.4 165.4,104.6 156.5,98.7 147.7,104.6 150.6,94.4 142.3,87.8 152.8,87.3" fill="#fff"/><polygon points="200.0,66.0 204.4,77.9 217.1,78.4 207.2,86.3 210.6,98.6 200.0,91.6 189.4,98.6 192.8,86.3 182.9,78.4 195.6,77.9" fill="#fff"/><polygon points="243.5,77.4 247.2,87.3 257.7,87.8 249.4,94.4 252.3,104.6 243.5,98.7 234.6,104.6 237.5,94.4 229.2,87.8 239.8,87.3" fill="#fff"/><polygon points="280.6,101.6 284.3,111.5 294.8,111.9 286.6,118.5 289.4,128.7 280.6,122.9 271.8,128.7 274.6,118.5 266.3,111.9 276.9,111.5" fill="#fff"/>
+<text x="200" y="226" text-anchor="middle" font-family="Arial,'Helvetica Neue',Helvetica,'Liberation Sans',sans-serif" font-weight="700" font-size="78" letter-spacing="2" fill="#fff">G.A.F.O</text>
+<text x="200" y="272" text-anchor="middle" font-family="Arial,'Helvetica Neue',Helvetica,'Liberation Sans',sans-serif" font-weight="700" font-size="20" letter-spacing="2" fill="#fff">DESDE 1996</text>
+<text font-family="Arial,'Helvetica Neue',Helvetica,'Liberation Sans',sans-serif" font-weight="700" font-size="22" letter-spacing="3" fill="#fff"><textPath href="#b" startOffset="50%" text-anchor="middle">DESDE 1996</textPath></text>
+</svg>

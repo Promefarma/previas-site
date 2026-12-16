@@ -1122,14 +1122,31 @@ html.ver-a .final-b{display:none}
 @media (max-width:1000px){.val-grade{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.val-grade{grid-template-columns:1fr;gap:40px}}
 
-/* preto com luz azul-água do painel do menu, nas laterais (alternando o lado).
-   A luz fica no meio da altura e some antes das bordas de cima e de baixo: nenhuma emenda aparece entre as seções */
-.atende,.logistica,.sustent,.noticias,.final-b,.rodape.rod3{background-repeat:no-repeat}
-.atende{background-image:radial-gradient(38% 34% at 100% 62%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
-.logistica{background-image:radial-gradient(36% 22% at 0% 74%,rgba(10,161,208,.20),rgba(10,161,208,.07) 45%,transparent 100%)}
-.sustent{background-image:radial-gradient(38% 34% at 100% 48%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
-.noticias{background-image:radial-gradient(38% 34% at 0% 55%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
-.final-b{background-image:radial-gradient(38% 34% at 0% 55%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
+/* luz azul nas seções pretas: entra sempre pela lateral da tela e apaga ANTES de chegar em qualquer foto.
+   --luz-p = de onde vem (0% esquerda, 100% direita) e altura; --luz-t = até onde vai (largura e altura). Ao mudar, conferir onde a foto começa */
+.atende,.logistica,.sustent,.noticias,.final-b:not(.fb-claro),.hero-cert,.hp-hero,.hp-dif,.crer{background-repeat:repeat,no-repeat;
+  background-image:url(../img/grao-luz.png),radial-gradient(var(--luz-t) at var(--luz-p),rgba(8,84,120,0.740) 0.0%,rgba(7,81,117,0.729) 7.1%,rgba(7,78,114,0.698) 14.3%,rgba(6,75,111,0.648) 21.4%,rgba(6,73,107,0.582) 28.6%,rgba(5,70,104,0.505) 35.7%,rgba(5,67,101,0.420) 42.9%,rgba(4,64,98,0.333) 50.0%,rgba(3,61,95,0.250) 57.1%,rgba(3,58,92,0.173) 64.3%,rgba(2,55,89,0.108) 71.4%,rgba(2,53,85,0.058) 78.6%,rgba(1,50,82,0.023) 85.7%,rgba(1,47,79,0.005) 92.9%,rgba(0,44,76,0.000) 100.0%)}
+.atende{--luz-t:46% 18%;--luz-p:0% 12%}
+.logistica{--luz-t:60% 16%;--luz-p:100% 81%}
+.sustent{--luz-t:60% 50%;--luz-p:100% 50%}
+.noticias{--luz-t:25% 46%;--luz-p:100% 52%}
+.final-b:not(.fb-claro){--luz-t:51% 45%;--luz-p:0% 54%}
+.hero-cert{--luz-t:52% 46%;--luz-p:0% 54%}
+.hero-cert::before,.hero-cert::after{display:none} /* o escurecido da foto do topo não é usado aqui e apagava a luz */
+.crer{--luz-t:60% 46%;--luz-p:100% 48%}
+.hp-hero{--luz-t:48% 46%;--luz-p:0% 60%}
+.hp-dif{--luz-t:52% 70%;--luz-p:100% 50%}
+.final-b:not(.fb-claro) .fb-portas a>.ic{color:#5cc4e6}
+@media (max-width:860px){
+  .atende{--luz-t:100% 8%;--luz-p:0% 7%}
+  .logistica{--luz-t:110% 16%;--luz-p:100% 81%}
+  .sustent,.crer{--luz-t:110% 46%;--luz-p:100% 50%}
+  .noticias{--luz-t:62% 25%;--luz-p:100% 72%}
+  .final-b:not(.fb-claro){--luz-t:110% 35%;--luz-p:0% 63%}
+  .hero-cert{--luz-t:100% 24%;--luz-p:0% 28%}
+  .hp-hero{--luz-t:100% 30%;--luz-p:0% 72%}
+  .hp-dif{--luz-t:110% 46%;--luz-p:100% 50%}
+}
 
 /* desempenho: animações infinitas param quando a seção está fora da tela (site.js põe .fora) */
 .fora,.fora *,.fora *::before,.fora *::after{animation-play-state:paused!important}
@@ -1142,9 +1159,114 @@ html.ver-a .final-b{display:none}
   main .btn,main .zap .p1{display:flex;width:100%;box-sizing:border-box;justify-content:center;height:52px;padding:0 24px;font-size:16px}
   main .btn+.btn{margin-left:0}
   /* WhatsApp: seção mais baixa e o celular 3D logo abaixo do texto */
-  .zap{height:1120px!important}
-  .zap .fone3d{top:330px;height:790px}
+  .zap{height:900px!important}
+  .zap .fone3d{top:190px;height:900px}
 }
 
 /* celular: o botão do topo numa linha só */
 @media (max-width:640px){.t3 .t3-cta{white-space:nowrap}}
+
+/* selos da home viram links para a página de certificações */
+a.selo-it{color:inherit;text-decoration:none;cursor:pointer}
+
+/* ===== página de selos e certificações ===== */
+.hero-cert{background-color:#000}
+.hero-cert .wrap{position:relative;z-index:2}
+.hero-cert .apoio{max-width:30ch}
+.medalha{position:absolute;right:max(24px,6vw);top:50%;translate:0 -46%;width:min(560px,40vw);aspect-ratio:1;z-index:1}
+.medalha canvas{width:100%!important;height:100%!important;display:block;cursor:pointer}
+.medalha-nome{position:absolute;left:50%;bottom:2%;translate:-50% 0;font:500 15px/1 var(--texto);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7);text-decoration:none;white-space:nowrap;transition:opacity .3s}
+.cert-atalhos{list-style:none;margin:40px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px;max-width:560px}
+.cert-atalhos a{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;text-decoration:none;font:500 15px/1 var(--texto);transition:background .25s,border-color .25s,color .25s}
+.cert-atalhos a:hover{background:#fff;color:#0b1a24;border-color:#fff}
+.cert-atalhos img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:#000;padding:3px}
+.cert{background:#000;color:#fff;scroll-margin-top:72px;background-repeat:no-repeat;
+  background-image:radial-gradient(34% 40% at 0% 50%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
+.cert-inv{background-image:radial-gradient(34% 40% at 100% 50%,rgba(10,161,208,.22),rgba(10,161,208,.08) 45%,transparent 100%)}
+.cert{padding:clamp(48px,6vw,88px) 0}
+.cert+.cert .cert-grade{border-top:1px solid rgba(255,255,255,.12);padding-top:clamp(48px,6vw,88px)}
+.cert-grade{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,96px);align-items:center}
+.cert-inv .cert-selo{order:2}
+/* selo parado no lugar, solto como na home: carimbo na entrada, flutua e tem o brilho */
+.cert-selo .selo-it{display:block;width:100%}
+.cert-selo .selo-it[data-r]{opacity:0;transform:none;transition:none}
+.cert-selo .selo-it.in{opacity:1}
+.cert-selo .selo-img{margin:0 auto;width:min(250px,70%)}
+.cert-selo .selo-img::before{display:none}
+.cert-selo .selo-img img{display:block;width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+.cert-selo .selo-it.in .selo-img img{animation:selo-carimbo .75s cubic-bezier(.3,1.4,.5,1) both}
+.cert-selo .selo-it.in .selo-img{animation:selo-flutua 5.5s 1.2s ease-in-out infinite}
+.cert-cat{margin:0 0 14px;font:500 14px/1.2 var(--texto);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.cert-tx h2{font-size:clamp(34px,3.4vw,50px);letter-spacing:-.03em;line-height:1.05;color:#fff;margin:0 0 16px}
+.cert-desc{font-size:clamp(17px,1.25vw,19px);line-height:1.55;color:rgba(255,255,255,.7);margin:0;max-width:44ch}
+.cert-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;margin:36px 0 0;max-width:560px}
+.cert-num{display:flex;flex-direction:column;gap:6px}
+.cert-num strong{font-size:clamp(36px,3.2vw,52px);font-weight:500;line-height:1;letter-spacing:-.03em;color:#fff}
+.cert-num span{color:rgba(255,255,255,.55);font-size:15px;line-height:1.4}
+.cert-linha{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cert-linha li{border-top:1px solid rgba(255,255,255,.22);padding-top:16px;position:relative}
+.cert-linha li::before{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;border-radius:50%;background:#fff}
+.cert-data{display:block;font:500 13px/1.2 var(--texto);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:8px}
+.cert-linha p{margin:0;color:rgba(255,255,255,.82);font-size:16px;line-height:1.45}
+.cert .btn-escuro{background:#fff;color:#0b1a24;border-color:#fff;margin-top:36px}
+.cert .btn-escuro:hover{background:#d9d9d9;border-color:#d9d9d9;color:#0b1a24}
+@media (max-width:1080px){.medalha{opacity:.9}}
+@media (max-width:900px){
+  .hero-cert{height:auto;min-height:0;padding:110px 0 32px}
+  .hero-cert .wrap{height:auto}
+  .medalha{position:relative;right:auto;top:auto;translate:none;width:min(340px,86vw);margin:8px auto 0}
+  .cert-grade{grid-template-columns:1fr;gap:28px}
+  .cert-inv .cert-selo{order:0}
+  .cert-selo .selo-img{width:min(200px,55%)}
+  .cert-linha{grid-template-columns:1fr;gap:18px}
+}
+/* selos dos blocos como moedas 3D (assets/moedas3d.js) */
+.cert-selo.tem-moeda .selo-img{width:min(360px,86%);aspect-ratio:1;animation:none!important}
+.cert-selo.tem-moeda .selo-img img{display:none}
+.cert-selo.tem-moeda .selo-img::after{display:none}
+.cert-selo .moeda3d{display:block;width:100%;height:100%}
+@media (max-width:900px){.cert-selo.tem-moeda .selo-img{width:min(280px,72%)}}
+/* página de selos: sem o cartão cinza no hover dos selos */
+.cert-selo .selo-it::before,.cert-selo .selo-it::after{display:none}
+/* página de selos: blocos em fundo branco (o topo continua preto) */
+.cert{background-color:#fff;color:#0b1a24;
+  background-image:radial-gradient(34% 40% at 0% 50%,rgba(10,161,208,.10),rgba(10,161,208,.04) 45%,transparent 100%)}
+.cert-inv{background-image:radial-gradient(34% 40% at 100% 50%,rgba(10,161,208,.10),rgba(10,161,208,.04) 45%,transparent 100%)}
+.cert+.cert .cert-grade{border-top-color:rgba(11,26,36,.1)}
+.cert-cat{color:var(--agua)}
+.cert-tx h2,.cert-num strong{color:#0b1a24}
+.cert-desc{color:#4a5560}
+.cert-num span{color:#6b7580}
+.cert-linha li{border-top-color:rgba(11,26,36,.15)}
+.cert-linha li::before{background:var(--agua)}
+.cert-data{color:#6b7580}
+.cert-linha p{color:#2a3540}
+.cert .btn-escuro{background:#0b1a24;color:#fff;border-color:#0b1a24}
+.cert .btn-escuro:hover{background:var(--agua);border-color:var(--agua);color:#fff}
+.cert-selo .moeda3d{filter:drop-shadow(0 22px 30px rgba(11,26,36,.18))}
+/* blocos dos selos no estilo da linha do tempo do Sobre ("Desde 1989, em Curitiba") */
+.cert-grade{grid-template-columns:1fr;gap:0;justify-items:center;text-align:center}
+.cert-inv .cert-selo{order:0}
+.cert-selo{width:100%}
+.cert.tem-moeda .selo-img,.cert-selo.tem-moeda .selo-img{width:min(240px,60vw)}
+.cert-tx{width:100%;display:flex;flex-direction:column;align-items:center}
+.cert-cat{margin-top:8px}
+.cert-tx h2{font-weight:500;font-size:clamp(40px,5vw,76px);letter-spacing:-.02em;color:#191c1f;margin-bottom:18px}
+.cert-desc{margin:0 auto;max-width:52ch}
+.cert-nums{display:none}
+.cert .linha-tempo.cert-tempo{width:100%;margin-top:clamp(48px,6vw,88px);grid-template-columns:repeat(var(--n),minmax(0,300px));justify-content:center;gap:48px;text-align:left}
+.cert-tempo .marco{border-top:2px solid #d4d4d4;padding-top:28px}
+.cert-tempo .marco::before{display:none}
+.cert-tempo .marco h4{font:500 30px/1.2 var(--display);letter-spacing:-.01em;color:#191c1f;margin-bottom:22px}
+.cert-tempo .marco ul{list-style:disc}
+.cert-tempo .marco li{font-size:18px;line-height:1.55;color:#5f6b73;padding-left:0;margin-left:20px;list-style:disc}
+.cert-tempo .marco li::before{display:none}
+.cert .btn-escuro{margin-top:clamp(36px,4vw,56px)}
+@media (max-width:900px){.cert .linha-tempo.cert-tempo{grid-template-columns:1fr 1fr;gap:32px}}
+@media (max-width:560px){.cert .linha-tempo.cert-tempo{grid-template-columns:1fr}.cert-tx h2{font-size:clamp(34px,10vw,48px)}}
+.cert-selo .selo-img{width:min(240px,60vw);aspect-ratio:1}.cert-selo .selo-img img{width:100%;height:100%;object-fit:contain}
+.cert .cert-cat{color:#191c1f}.cert .btn-preto.cert-ext{margin-top:clamp(36px,4vw,56px)}
+
+/* topo: "Fale conosco" e "Seja cliente" sempre em uma linha */
+.t3-dir{flex:none}.t3 .t3-dir a{white-space:nowrap}
+@media (min-width:1281px) and (max-width:1520px){.t3 .t3-nav a{font-size:18px;padding:10px 14px}}
