@@ -298,14 +298,15 @@
     const tela = zap.querySelector('.tela'), convs = [...zap.querySelectorAll('.conv')];
     let k = 0;
     const ciclo = () => { tela.classList.remove('ciclo'); void tela.offsetWidth; tela.classList.add('ciclo'); };
+    let timer = 0;
+    const vai = (i) => { convs[k].classList.remove('ativa'); k = i; convs[k].classList.add('ativa'); ciclo(); };
+    const roda = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) vai((k + 1) % convs.length); }, 8000); };
     const abrir = () => {
       tela.classList.add('aberto'); ciclo();
-      if (reduz) return;
-      setInterval(() => {
-        if (document.hidden) return;
-        convs[k].classList.remove('ativa'); k = (k + 1) % convs.length; convs[k].classList.add('ativa'); ciclo();
-      }, 8000);
+      if (!reduz) roda();
     };
+    // o celular 3D chama isto quando tocam numa das perguntas da tela (igual à versão B)
+    zap.__vaiConv = (i) => { if (!tela.classList.contains('aberto')) tela.classList.add('aberto'); vai(i); if (!reduz) roda(); };
     // a conversa começa quando o próprio aparelho aparece (antes era 35% da seção inteira + 1,6 s: no celular, onde a
     // seção é alta, dava para ficar olhando a tela de bloqueio parada)
     const io3 = new IntersectionObserver((es) => es.forEach((e) => {

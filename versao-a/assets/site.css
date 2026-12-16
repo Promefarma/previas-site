@@ -885,6 +885,13 @@ body:has(.topo.oculto) .seletor{top:0}
 .zap.tem3d .flut{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(14,58,82,.92)}
 .zap.tem3d.com-luz{background-image:none}
 .zap .fone3d{width:min(820px,100vw);contain:strict}
+/* celular 3D vindo da versão B: a caixa ocupa a largura toda e cresce para cima a partir do pé da seção (o aparelho
+   fica grande, deitado na diagonal e cortado pela onda, como lá); no celular a caixa passa do pé e o corte é maior */
+.zap .fone3d{left:0;right:0;width:100%;transform:none;top:auto;bottom:0;height:1170px;contain:strict}
+.zap.tem3d .zap-palco{height:clamp(560px,60vw,860px)}
+.zap.tem3d .flut-e{right:calc(50% + 340px)}
+.zap.tem3d .flut-d{left:calc(50% + 340px)}
+@media (max-width:900px){.zap .fone3d{height:900px;bottom:-130px}}
 /* selos 3D */
 .selo-quadro .selo3d{height:112px;width:112px;object-fit:contain;transition:transform .55s cubic-bezier(.3,1.35,.5,1)}
 .selo-quadro:has(.selo3d){height:116px}
