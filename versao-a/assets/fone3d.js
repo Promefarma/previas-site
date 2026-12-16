@@ -1,5 +1,5 @@
 // Celular 3D da seção do WhatsApp (three.js, só as peças usadas).
-// Otimizações: não baixa nada se não houver WebGL ou se o sistema pedir menos movimento;
+// Otimizações: não baixa nada no celular (toque), sem WebGL ou se o sistema pedir menos movimento;
 // só baixa quando a seção chega perto da tela e o navegador está ocioso;
 // só desenha enquanto a seção está visível e a aba está aberta;
 // a tela do celular só é redesenhada quando muda alguma coisa;
@@ -9,7 +9,11 @@
 const zap = document.querySelector('.zap');
 const temGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
 const reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (zap && temGL && !reduzMov) {
+// Só no computador com mouse. No celular (toque) fica o celular de CSS, que tem a mesma conversa animada: medido em
+// 16/12/2026 num celular simulado, o 3D começava a montar uns 2 s depois de o aparelho aparecer e trocava de lugar com o
+// de CSS uns segundos mais tarde, o que parecia travado; além disso eram 680 KB a mais para baixar.
+const mouseFino = matchMedia('(hover: hover) and (pointer: fine)').matches;
+if (zap && temGL && !reduzMov && mouseFino) {
   const io = new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting)) return;
     io.disconnect();

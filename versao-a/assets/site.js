@@ -306,12 +306,14 @@
         convs[k].classList.remove('ativa'); k = (k + 1) % convs.length; convs[k].classList.add('ativa'); ciclo();
       }, 8000);
     };
+    // a conversa começa quando o próprio aparelho aparece (antes era 35% da seção inteira + 1,6 s: no celular, onde a
+    // seção é alta, dava para ficar olhando a tela de bloqueio parada)
     const io3 = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       io3.disconnect(); zap.classList.add('visto');
-      setTimeout(abrir, reduz ? 0 : 1600);
-    }), { threshold: 0.35 });
-    io3.observe(zap);
+      setTimeout(abrir, reduz ? 0 : 400);
+    }), { threshold: 0.2 });
+    io3.observe(zap.querySelector('.zap-palco') || zap);
   }
   /* selos e certificações: seletor acompanha a leitura e o selo escolhido ganha destaque */
   const caps = [...document.querySelectorAll('.cap')];
