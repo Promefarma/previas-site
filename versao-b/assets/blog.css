@@ -56,7 +56,24 @@
 .nb-home .nb-card h3{color:#fff}
 .nb-home .nb-card .cat,.nb-home .nb-card time{color:rgba(255,255,255,.65)}
 
+/* "Quem faz a Promefarma", na home: o mesmo cartão, três por linha e sem link */
+.nb-equipe .wrap{text-align:left}
+.nb-equipe .cabeca h2{margin:0;text-align:left;max-width:none}
+.nb-equipe .cabeca p{margin:16px 0 0;font-size:clamp(18px,1.4vw,20px);line-height:1.5;color:rgba(255,255,255,.7);max-width:40ch;text-align:left;text-wrap:balance}
+.nb-equipe .cabeca .link{flex:none;color:#fff}
+.nb-equipe .nb-cards{grid-template-columns:repeat(3,1fr);gap:24px}
+.nb-equipe .nb-card,.nb-equipe .nb-card:hover{background:#17181a}
+.nb-equipe .nb-card .foto{aspect-ratio:1}
+.nb-equipe .nb-card .tx{padding:26px 28px 34px}
+.nb-equipe .nb-card h3{color:#fff;margin:0 0 6px;font-size:clamp(22px,1.8vw,27px)}
+.nb-equipe .nb-card p{margin:0;font-size:17px;line-height:1.5;color:rgba(255,255,255,.7)}
+.nb-equipe .nb-card img{object-position:50% 60%}
+.nb-equipe li:nth-child(2) img{object-position:50% 25%}
+
 @media (max-width:860px){
+  .nb-equipe .nb-cards{grid-template-columns:1fr;gap:20px}
+  .nb-equipe .nb-card .foto{aspect-ratio:5/4}
+  .nb-equipe .nb-card .tx{padding:20px 22px 26px}
   .nb-cards{grid-template-columns:1fr;gap:20px}
   .nb-card{border-radius:20px}
   .nb-card .tx{padding:22px 22px 32px}
